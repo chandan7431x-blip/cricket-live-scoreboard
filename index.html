@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cricket Overlay</title>
+<style>
+body{
+  margin:0;
+  background:transparent;
+  font-family:Arial;
+  color:white;
+}
+.scoreboard{
+  background:rgba(0,0,0,0.85);
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  font-size:28px;
+}
+.animation{
+  position:absolute;
+  top:40%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:90px;
+  font-weight:bold;
+  display:none;
+}
+</style>
+</head>
+<body>
+
+<div class="scoreboard">
+  <div>TEAM A</div>
+  <div id="score">0/0</div>
+  <div id="overs">0.0</div>
+</div>
+
+<div id="anim" class="animation"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCsY5u__DVdc_9kHxEJyQHGOh9aol07sg0",
+  authDomain: "match-b526f.firebaseapp.com",
+  databaseURL: "https://match-b526f-default-rtdb.firebaseio.com",
+  projectId: "match-b526f",
+  storageBucket: "match-b526f.firebasestorage.app",
+  messagingSenderId: "591030849202",
+  appId: "1:591030849202:web:a2372ba007d6cf6e2803ab"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const matchRef = ref(db, "match");
+
+onValue(matchRef, (snapshot) => {
+  const data = snapshot.val();
+  if(!data) return;
+
+  document.getElementById("score").innerText =
+    data.runs + "/" + data.wickets;
+
+  document.getElementById("overs").innerText =
+    Math.floor(data.balls/6) + "." + (data.balls%6);
+
+  if(data.animation){
+    showAnim(data.animation.text, data.animation.color);
+    set(ref(db,"match/animation"), null);
+  }
+});
+
+function showAnim(text,color){
+  let anim=document.getElementById("anim");
+  anim.innerText=text;
+  anim.style.color=color;
+  anim.style.display="block";
+  setTimeout(()=>{anim.style.display="none"},2000);
+}
+</script>
+
+</body>
+</html>
