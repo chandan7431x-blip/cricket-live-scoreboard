@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cricket Controller</title>
+<style>
+body{
+  background:#111;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+button{
+  width:90%;
+  padding:20px;
+  margin:10px;
+  font-size:22px;
+}
+</style>
+</head>
+<body>
+
+<h2>Live Controller</h2>
+
+<button onclick="addRun(1)">+1</button>
+<button onclick="addRun(4)">FOUR</button>
+<button onclick="addRun(6)">SIX</button>
+<button onclick="addWicket()">WICKET</button>
+<button onclick="resetMatch()">RESET</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCsY5u__DVdc_9kHxEJyQHGOh9aol07sg0",
+  authDomain: "match-b526f.firebaseapp.com",
+  databaseURL: "https://match-b526f-default-rtdb.firebaseio.com",
+  projectId: "match-b526f",
+  storageBucket: "match-b526f.firebasestorage.app",
+  messagingSenderId: "591030849202",
+  appId: "1:591030849202:web:a2372ba007d6cf6e2803ab"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const matchRef = ref(db,"match");
+
+async function addRun(r){
+  const snapshot = await get(matchRef);
+  let data = snapshot.val() || {runs:0,wickets:0,balls:0};
+
+  data.runs += r;
+  data.balls += 1;
+
+  if(r==4) data.animation={text:"FOUR",color:"yellow"};
+  if(r==6) data.animation={text:"SIX",color:"orange"};
+
+  set(matchRef,data);
+}
+
+async function addWicket(){
+  const snapshot = await get(matchRef);
+  let data = snapshot.val() || {runs:0,wickets:0,balls:0};
+
+  data.wickets += 1;
+  data.balls += 1;
+  data.animation={text:"WICKET",color:"red"};
+
+  set(matchRef,data);
+}
+
+function resetMatch(){
+  set(matchRef,{runs:0,wickets:0,balls:0});
+}
+</script>
+
+</body>
+</html>
